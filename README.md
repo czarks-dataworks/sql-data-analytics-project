@@ -36,6 +36,8 @@ This project also answers **business questions:** business observations at vario
 
 This repository is the analytics complement to my **[SQL Data Warehouse Project](https://github.com/czarks-dataworks/sql-data-warehouse-project "Go to GitHub repository (czarks-dataworks)")** (see [Data Pipeline Context](#️-data-pipeline-context) for the flow of data) and follows the guided **[SQL Data Analytics Project by Data With Baraa](https://github.com/DataWithBaraa/sql-data-analytics-project "Go to GitHub repository")** (see [Credits & Enhancements](#-credits--enhancements) for my revisions and additions).
 
+ℹ️ **Note:** "Advanced Analytics" is the label used by the guided course, retained in this project, for SQL-based descriptive analysis (change over time, cumulative analysis, performance analysis, segmentation and part-to-whole) followed by reporting. It does not involve predictive modeling or machine learning.
+
 ## 🛠️ Skills Demonstrated
 
 T-SQL · Schema & Domain Profiling · EDA · CTEs & Modular Query Structure · Conditional Logic · Window Functions · Time-series and Cumulative Analysis · Year-Over-Year Analysis · Part-to-Whole Analysis · Customer and Product Segmentation · Reusable KPI Reporting Views · Data Quality Checks · Business Insight Writing
@@ -59,7 +61,7 @@ Develop BI-ready, SQL-based analytics to deliver detailed insights into:
 
 **Outputs**
 
-- **Exploratory data analysis (EDA):** Profiling the database structure, dimensions, date ranges, and key measures, and ranking customers and products
+- **EDA:** Profiling the database structure, dimensions, date ranges, and key measures, and ranking customers and products
 - **Advanced analytics:** Change over time, cumulative totals, year-over-year performance, part-to-whole analysis, and segmentation
 - **Reporting views:** Two reusable views that consolidate customer and product metrics for BI
 - **Business insights and recommendations:** Observations arising from the analysis, evidence and implications of those observations, and resulting business recommendations
