@@ -87,7 +87,7 @@ This project sits downstream of the [SQL Data Warehouse Project (DWP)](https://g
 Dimension (`dim`) and fact (`fact`) tables built in the DWP:
 
 - `gold.dim_customers`: Customer profiles and demographics (country, gender, marital status, birthdate)
-- `gold.dim_products`: Product catalog (category, subcategory, cost, start date)
+- `gold.dim_products`: Product catalog (category, subcategory, cost, start date of the current product version)
 - `gold.fact_sales`: Transaction-level sales with order, shipping, and due dates, price, quantity, sales amount, and keys to the dimensions
 
 **Outputs: Reporting Views Added to the `DataWarehouse` Gold Layer**
@@ -416,7 +416,7 @@ Data coverage and date quality are examined in `03_date_range_exploration.sql` b
 |-------|-------|----------|
 | 19 sales rows (15 orders) have a NULL order_date. The guided scripts either filter them out or ignore their dates. | `gold.fact_sales` | Order date set to `COALESCE(order_date, DATEADD(DAY, -7, shipping_date))` in all scripts, since every dated order ships exactly 7 days after it is placed. Confirmed by dated rows of the same order for 13 of 15 affected orders; the other 2 (3 rows) rely on the pattern. Evidence: [script 03](scripts/03_date_range_exploration.sql), Observations 3.4 to 3.6. |
 | Partial years. 2010 holds only December 29 to 31, and 2014 only January 1 to 28. | `gold.fact_sales` | Seasonality and the pivot-style year-over-year comparison use 2011 to 2013 only. Other yearly and cumulative queries include 2010 and 2014, and conclusions about trend and growth rely on 2011 to 2013. |
-| Bikes have sales before their recorded start date (in 2010 and in the first half of 2011; the earliest Bikes `start_date` is July 1, 2011). | `gold.fact_sales`, `gold.dim_products` | Flagged, not corrected. Either the sales records are overstated or `start_date` does not mark when a product was launched or first sold. Bike figures before July 2011 are treated with caution. 2010 is already excluded from trend analysis, but 2011, the baseline for growth comparisons, includes affected months. Evidence: [script 07](scripts/07_change_over_time_analysis.sql), Observation 7.3.1. |
+| All 130 products with sales (across all categories) have sales before their recorded start_date. | `gold.fact_sales`, `gold.dim_products` | Traced to the source: product version dates in the CRM product file are unreliable, while sales records are consistent. start_date reflects the product's current version, not its launch, so it is not used to judge sales or for time-based analysis. Sales, including 2011, are used as recorded. Details: [Data Source Limitations](https://github.com/czarks-dataworks/sql-data-warehouse-project#data-source-limitations)  under Data Quality & Validation in the DWP README. Evidence: [script 07](scripts/07_change_over_time_analysis.sql), Observation 7.12. |
 | Oldest customer is over 100 years old (birthdate 1916-02-10). | `gold.dim_customers` | Flagged. Age-based analysis should treat this birthdate with caution. |
 
 ## ⚙️ Repository & Setup Guide
@@ -533,7 +533,7 @@ The tables below group the revisions into **corrections**, **refinements**, and 
 | [04](scripts/04_measures_exploration.sql), [11](scripts/11_data_segmentation.sql) | Reconciliation checks: product counts add up to 295, and customer segments add up to 18,484 after confirming that all customers have purchases |
 | [05](scripts/05_magnitude_analysis.sql) | Total customers by country with a grand total (`ROLLUP`), customers, orders, and sales by gender, and sales by country and gender |
 | [06](scripts/06_ranking_analysis.sql) | A CTE version of the ranking query, and subcategory added to the product rankings |
-| [07](scripts/07_change_over_time_analysis.sql) | Yearly summary including order counts, sales by year and category, month-of-year seasonality ranked across full years only (2011 to 2013), and a per-year seasonality check |
+| [07](scripts/07_change_over_time_analysis.sql) | Yearly summary including order counts, sales by year and category, month-of-year seasonality ranked across full years only (2011 to 2013), a per-year seasonality check, and a data quality check for sales dated before product start dates |
 | [08](scripts/08_cumulative_analysis.sql) | A single-query alternative to the subquery version |
 | [09](scripts/09_performance_analysis.sql) | Category column added to the yearly product query, and a pivot-style product table for 2011 to 2013 with sales by year, yearly ranks, and year-over-year change flags (conditional aggregation) |
 

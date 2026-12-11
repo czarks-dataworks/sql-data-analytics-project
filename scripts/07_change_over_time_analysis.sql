@@ -61,18 +61,6 @@ ORDER BY p.category, order_year;
 --    Implication: The business sold only one category until 2012, and
 --    revenue stays heavily concentrated in Bikes afterwards.
 --
--- >> Observation 7.3.1 [Data Quality]: Bikes have sales before their
---    recorded start date.
---    Evidence: In script 02, the earliest Bikes start_date is July 1, 2011
---    (category-start years: Components-2003, Bikes-2011, Clothing-2011,
---    Accessories-2012). Yet Bikes have sales on Dec 29-31, 2010, and sales
---    in 2011 begin on January 1 (see Observation 3.2), six months before
---    that date.
---    Implication: Either the sales records are overstated or start_date does
---    not mark when a product was launched or first sold. Bike figures before
---    July 2011 should be treated with caution. This affects the 2010 total and
---    the first half of 2011, the baseline year for growth comparisons.
---
 -- >> Observation 7.4 [Growth]: Bike sales fell in 2012 and then more than
 --    doubled in 2013.
 --    Evidence: Bikes total_sales was 7,075,088 (2011), 5,839,443 (2012) and
@@ -200,3 +188,32 @@ ORDER BY DATETRUNC(MONTH, COALESCE(order_date, DATEADD(DAY, -7, shipping_date)))
 --    1,677 to 3,454, while total_sales fell from 857,758 to 771,218.
 --    Implication: Order counts did not track sales in early 2013, so sales,
 --    not order counts, is the better measure of growth.
+
+-- Data quality check: sales dated before the product's recorded start_date
+SELECT
+    p.category,
+    COUNT(DISTINCT f.product_key) AS products_affected,
+    COUNT(*) AS sales_rows_affected,
+    SUM(f.sales_amount) AS sales_affected
+FROM gold.fact_sales f
+LEFT JOIN gold.dim_products p
+    ON f.product_key = p.product_key
+WHERE COALESCE(f.order_date, DATEADD(DAY, -7, f.shipping_date)) < p.start_date
+GROUP BY p.category
+ORDER BY p.category;
+
+-- >> Observation 7.12 [Data Quality]: Every product with sales, in all three
+--    categories sold, has sales dated before its recorded start_date.
+--    Evidence: 130 of 130 products with sales are affected (Accessories 22,
+--    Bikes 88, Clothing 20), covering 26,656 of 60,398 sales rows and
+--    15,174,701 of 29,356,250 in sales. Tracing this to the source data in
+--    the SQL Data Warehouse Project showed that product version dates are
+--    unreliable, while the sales records are consistent (see Data Source 
+--    Limitations under Data Quality & Validation in the DWP README). This
+--    compares sales with start_date in Gold, which belongs to each product's
+--    current version. Compared with each product's earliest version in the
+--    source data, 119 of 130 products are still affected.
+--    Implication: start_date does not mark when a product was launched or
+--    first sold, so it should not be used to judge sales figures or for
+--    time-based analysis. Sales, including 2010 and 2011, are used as
+--    recorded.
