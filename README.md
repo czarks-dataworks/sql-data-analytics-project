@@ -34,7 +34,7 @@ This is an **exploratory data analysis (EDA)** and **advanced analytics reportin
 
 This project also answers **business questions:** business observations at various stages of the analysis were recorded in the SQL scripts, with corresponding recommendations presented in this document, summarized in [Key Business Findings & Recommendations](#-key-business-findings--recommendations).
 
-This repository is the analytics complement to my **[SQL Data Warehouse Project](https://github.com/czarks-dataworks/sql-data-warehouse-project "Go to GitHub repository (czarks-dataworks)")** (see [Data Pipeline Context](#️-data-pipeline-context) for the flow of data) and follows the guided **[SQL Data Analytics Project by Data With Baraa](https://github.com/DataWithBaraa/sql-data-analytics-project "Go to GitHub repository")** (see [Credits & Enhancements](#-credits--enhancements) for my revisions and additions).
+This repository is the analytics complement to my **[SQL Data Warehouse Project](https://github.com/czarks-dataworks/sql-data-warehouse-project "Go to GitHub repository (czarks-dataworks)")** (see [Data Pipeline Context](#️-data-pipeline-context) for the flow of data) and follows the guided **[SQL Data Analytics Project by Data With Baraa](https://github.com/DataWithBaraa/sql-data-analytics-project "Go to GitHub repository")** (see [Credits & Enhancements](#-credits--enhancements) for my revisions and additions). The findings are tested and extended in my **[Power BI Analytics Project](https://github.com/czarks-dataworks/power-bi-analytics-project "Go to GitHub repository")**, which builds an interactive report on the same Gold layer and uses this project's customer report view for segments.
 
 ℹ️ **Note:** "Advanced Analytics" is the label used by the guided course, retained in this project, for SQL-based descriptive analysis (change over time, cumulative analysis, performance analysis, segmentation and part-to-whole) followed by reporting. It does not involve predictive modeling or machine learning.
 
@@ -68,17 +68,17 @@ Develop BI-ready, SQL-based analytics to deliver detailed insights into:
 
 ## 🏗️ Data Pipeline Context
 
-This project sits downstream of the [SQL Data Warehouse Project (DWP)](https://github.com/czarks-dataworks/sql-data-warehouse-project "Go to GitHub repository"), which builds the data warehouse from raw CRM and ERP data following the **Medallion architecture:** Bronze, Silver, Gold. This project starts where the DWP ends:
+This project sits downstream of the [SQL Data Warehouse Project (DWP)](https://github.com/czarks-dataworks/sql-data-warehouse-project "Go to GitHub repository"), which builds the data warehouse from raw CRM and ERP data following the **Medallion architecture:** Bronze, Silver, Gold. This project starts where the DWP ends, and its customer report view feeds the [Power BI Analytics Project](https://github.com/czarks-dataworks/power-bi-analytics-project "Go to GitHub repository") further downstream:
 
-[![Pipeline context diagram: CRM and ERP CSV sources flow through the Bronze, Silver, and Gold layers of the SQL Data Warehouse Project, then into EDA, advanced analytics, and reporting views in this project, from which business insights and recommendations are derived](docs/01_data_pipeline_context.png)](docs/01_data_pipeline_context.png "View image file in this repository")
+[![Pipeline context diagram: CRM and ERP CSV sources flow through the Bronze, Silver, and Gold layers of the SQL Data Warehouse Project, then into EDA, advanced analytics, and reporting views in this project, whose findings and customer report view feed the Power BI Analytics Project](docs/01_data_pipeline_context.png)](docs/01_data_pipeline_context.png "View image file in this repository")
 
-| | SQL DWP | SQL Data Analytics Project |
-|---|---|---|
-| **Purpose** | Build the data warehouse | Analyze the data warehouse |
-| **Input** | CRM and ERP CSV files | Gold layer (star schema) from the DWP |
-| **Main work** | ELT pipelines, data cleansing, dimensional modeling | EDA, advanced analytics, reporting views |
-| **Output** | Gold layer (star schema) | 13 SQL scripts, including those that create 2 reporting views |
-| **Database** | `DataWarehouse` | `DataWarehouse` (+2 views in the Gold layer) |
+| | SQL DWP | SQL Data Analytics Project (this repository) | Power BI Analytics Project |
+|---|---|---|---|
+| **Purpose** | Build the data warehouse | Analyze the data warehouse | Test and extend the analysis interactively |
+| **Input** | CRM and ERP CSV files | Gold layer (star schema) from the DWP | Gold layer from the DWP, plus `gold.report_customers` from this project |
+| **Main work** | ELT pipelines, data cleansing, dimensional modeling | EDA, advanced analytics, reporting views | Power Query shaping, semantic modeling, DAX measures, report design |
+| **Output** | Gold layer (star schema) | 13 SQL scripts, including those that create 2 reporting views | A 2-page Power BI report answering 5 business questions |
+| **Database** | `DataWarehouse` | `DataWarehouse` (+2 views in the Gold layer) | Reads `DataWarehouse` (data imported into the `.pbix` file) |
 
 ### Database Views
 
@@ -341,6 +341,8 @@ Together with the Customer Report, the Product Report is the culmination of this
 **Overall assessment.** Across the three full years in the data (2011 to 2013), sales grew strongly but unevenly: they fell in 2012 and then more than doubled in 2013. That year's total alone exceeded all earlier years combined. Revenue is concentrated in one category (Bikes) and in a rotating set of model lines, and most customers have a purchase history of less than 12 months. The business shows strong growth, but it depends heavily on a single category, a few leading models, and one strong year.
 
 Each finding below is supported by observations in the SQL scripts, written in the format *observation, evidence, implication*. The evidence (figures and query results) is in the referenced script, appearing after the query that produced it.
+
+*Follow up: These findings are tested and extended in my [Power BI Analytics Project](https://github.com/czarks-dataworks/power-bi-analytics-project), which also revises the recommendations below. Each of its five business questions states whether it confirms, extends, or qualifies a finding here.*
 
 ### Key Business Findings
 
